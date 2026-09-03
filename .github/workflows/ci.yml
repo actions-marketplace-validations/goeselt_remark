@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: read # Least-privilege default
 
 defaults:
   run:
@@ -21,14 +21,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: read
-      pull-requests: write
+      contents: read # Required to check out the repository.
+      pull-requests: write # Required to post/update PR comments.
     steps:
       - name: Checkout
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          persist-credentials: false
 
       - name: Run Tests
         run: npm test
@@ -36,7 +35,7 @@ jobs:
       - name: Pedant
         id: pedant
         continue-on-error: true
-        uses: goeselt/pedant@a62f5beea373a55846791c2113ceacd07f114826 # v1.2.2
+        uses: goeselt/pedant@25db5404475cfce3bd0b1a8153d22c695d03903a # v1.4.4
         with:
           summary-github-step: true
 
@@ -46,7 +45,6 @@ jobs:
         with:
           body: ${{ steps.pedant.outputs.summary }}
           comment-key: pedant
-          github-token: ${{ secrets.GITHUB_TOKEN }}
           skip-unchanged: true
 
       - name: Fail On Pedant Findings
